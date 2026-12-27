@@ -32,6 +32,8 @@ def benchmark(*args):
         ("none,batchde", "lobby", "--arms"),
         ("batched", "lobby,mixde", "--mixes"),
         ("everyNaN", "mixed", "--arms"),
+        ("every1e309", "mixed", "--arms"),
+        ("every0", "mixed", "--arms"),
         (",", "spread", "--arms"),
         ("none", "", "--mixes"),
     ],
