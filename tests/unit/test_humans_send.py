@@ -170,6 +170,9 @@ if (mode === 'edited' || mode === 'refused' || mode === 'network') {
 } else if (mode === 'programmatic') {
   env.textEl.value = 'replacement without an input event';
   expected = env.textEl.value; expectedFocuses = 0;
+} else if (mode === 'away-refused' || mode === 'away-network') {
+  env.room = 'elsewhere'; edit('another room draft');
+  expected = env.textEl.value; expectedFocuses = 0; expectedPolls = 0;
 } else if (mode === 'other-room' || mode === 'returned-room') {
   env.room = 'elsewhere'; edit('another room draft');
   if (mode === 'returned-room') { env.room = 'lobby'; edit('newer lobby draft'); }
@@ -188,16 +191,18 @@ if (mode === 'edited' || mode === 'refused' || mode === 'network') {
   edit('  original draft  '); expected = env.textEl.value; expectedPolls = 2;
 }
 
-if (mode === 'network') {
+if (mode === 'network' || mode === 'away-network') {
   posts[0].reject(new Error('offline')); await tick(); expectedPolls = 0;
 } else {
-  await finish(0, mode !== 'refused');
+  await finish(0, mode !== 'refused' && mode !== 'away-refused');
   if (mode === 'refused') expectedPolls = 0;
 }
 assert.equal(env.textEl.value, expected, 'completion must not erase a newer unsent draft');
 assert.equal(focuses, expectedFocuses, 'a stale completion must not steal focus');
 assert.equal(polls, expectedPolls, 'a successful send refreshes only its displayed room');
-assert.deepEqual(errors, mode === 'network' ? ['offline']
+assert.deepEqual(errors, mode === 'away-network' ? ['send to lobby: offline']
+                        : mode === 'away-refused' ? ['send to lobby: request refused']
+                        : mode === 'network' ? ['offline']
                         : mode === 'refused' ? ['request refused'] : []);
 assert.equal(posts.length, ['out-of-order', 'duplicate-completion'].includes(mode) ? 2 : 1,
              'completion must never re-send a draft');
@@ -213,6 +218,8 @@ assert.equal(posts.length, ['out-of-order', 'duplicate-completion'].includes(mod
         "restored",
         "programmatic",
         "other-room",
+        "away-network",
+        "away-refused",
         "returned-room",
         "out-of-order",
         "duplicate-completion",
