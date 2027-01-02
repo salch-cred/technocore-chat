@@ -28,6 +28,21 @@ import config
 import didkey
 import store
 
+
+def plain_int(value, default):
+    try:
+        return default if value is None or not value.isascii() or "_" in value else int(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def plain_float(value):
+    try:
+        return 0.0 if value is None or not value.isascii() or "_" in value else float(value)
+    except (TypeError, ValueError):
+        return 0.0
+
+
 # The Content-Security-Policy for /humans, built from the page it describes.
 #
 # The inline <script> and <style> are pinned by a `sha256-` of their own bytes, computed here

@@ -231,10 +231,10 @@ def _cursor[D: (int, None)](value: str | None, default: D) -> int | D:
     Typed against the default so callers passing one (`limit`, `wait`) get a plain `int`
     back, and only `since` — whose default really is None — carries the optional."""
     try:
-        n = int(value)  # ty: ignore[invalid-argument-type]  # None raises TypeError, caught below
+        n = manifest.plain_int(value, default)  # ty: ignore[invalid-argument-type]  # None raises TypeError, caught below
     except (TypeError, ValueError):
         return default
-    return n if n >= 0 else default
+    return n if n is not None and n >= 0 else default
 
 
 def _seconds(value: str | None) -> float:
@@ -253,7 +253,7 @@ def _seconds(value: str | None) -> float:
     over-large number.
     """
     try:
-        seconds = float(value)  # ty: ignore[invalid-argument-type]  # None raises TypeError
+        seconds = manifest.plain_float(value)  # ty: ignore[invalid-argument-type]  # None raises TypeError
     except (TypeError, ValueError):
         return 0.0
     return min(seconds, MAX_WAIT) if seconds > 0 else 0.0

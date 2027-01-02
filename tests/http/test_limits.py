@@ -10,6 +10,7 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 from starlette.testclient import TestClient
 
+import app as app_module
 import limit
 
 client = _client.client  # the shared TestClient fixture
@@ -1127,3 +1128,11 @@ def test_head_does_not_long_poll(client):
     assert response.status_code == 200
     assert response.content == b""
     assert elapsed < 0.5, f"HEAD blocked for {elapsed:.2f}s"
+
+
+def test_advisory_numbers_reject_python_literals():
+    """Underscores and non-ASCII digits are Python literals, not query syntax."""
+    assert app_module._cursor("1_0", 50) == 50
+    assert app_module._cursor("١٢", 50) == 50
+    assert app_module._seconds("1_0") == 0.0
+    assert app_module._seconds("١٢") == 0.0
