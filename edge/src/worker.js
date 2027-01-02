@@ -169,7 +169,8 @@ async function edgeCached(request, pathname, seconds) {
     // proxy reuse `ok` without contacting the edge at all — liveness staleness outside
     // Cloudflare's control, and beyond the reach of a purge.
     headers.set("Cache-Control", `public, max-age=0, s-maxage=${seconds}`);
-    await cache.put(request, new Response(body, { status: 200, headers }));
+    // A failed cache write is not a failed health check. Don't retry it at the origin.
+    await cache.put(request, new Response(body, { status: 200, headers })).catch(() => {});
     return new Response(body, { status: 200, headers });
   }
   return fresh;
@@ -200,7 +201,8 @@ async function fromOrigin(request, key) {
   // The edge copy outlives the origin's own short window on purpose: this lane decides when
   // to refresh, so a header that expires sooner would just hand the decision back.
   headers.set("Cache-Control", `public, max-age=0, s-maxage=${EDGE_HOLD_SECONDS}`);
-  await caches.default.put(key, new Response(body, { status: 200, headers }));
+  // Keep the completed walk even if the cache cannot retain it for the next reader.
+  await caches.default.put(key, new Response(body, { status: 200, headers })).catch(() => {});
   return { status: 200, body, headers };
 }
 
