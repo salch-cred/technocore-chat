@@ -10,11 +10,15 @@ outage the Worker exists for.
 from __future__ import annotations
 
 import ast
+import gzip
 import importlib.util
+import io
 import json
 import pathlib
 import re
 import sys
+import urllib.response
+from email.message import Message
 
 import _client
 import pytest
@@ -136,6 +140,27 @@ def test_the_worker_covers_every_document_route_the_app_serves():
 
     missing = served - set(_snapshot_module().PATHS)
     assert not missing, f"document routes not covered by the edge Worker: {sorted(missing)}"
+
+
+def test_snapshot_refuses_encoded_bytes_it_cannot_serve(monkeypatch, tmp_path, capsys):
+    snapshot = _snapshot_module()
+    snapshot.PATHS = ("/config",)
+    snapshot.EDGE_ONLY = {}
+    manifest = tmp_path / "routing.json"
+    argv = ["snapshot.py", "--out", str(tmp_path), "--manifest", str(manifest)]
+    monkeypatch.setattr(sys, "argv", argv)
+
+    def compressed(url, timeout):
+        headers = Message()
+        headers["Content-Type"] = "application/json"
+        headers["Content-Encoding"] = "gzip"
+        return urllib.response.addinfourl(io.BytesIO(gzip.compress(b"{}")), headers, url, 200)
+
+    monkeypatch.setattr(snapshot.urllib.request, "urlopen", compressed)
+    assert snapshot.main() == 1
+    assert "/config" in (error := capsys.readouterr().err) and "gzip" in error
+    assert not (tmp_path / "config").exists()
+    assert not manifest.exists()
 
 
 def test_the_generated_routing_manifest_agrees_with_the_snapshot_policy():

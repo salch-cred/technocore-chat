@@ -172,6 +172,12 @@ def main() -> int:
                 if r.status != 200:
                     failed.append(f"{path} -> HTTP {r.status}")
                     continue
+                # urllib leaves content codings intact, but the manifest preserves only
+                # Content-Type. A gzip stream stored as application/json is not a fallback.
+                encoding = r.headers.get("content-encoding", "identity").strip().lower()
+                if encoding != "identity":
+                    failed.append(f"{path} -> unsupported Content-Encoding: {encoding}")
+                    continue
                 body = r.read()
                 ctype = r.headers.get("content-type", "application/octet-stream")
         except Exception as exc:  # noqa: BLE001 - any failure is a failed snapshot
