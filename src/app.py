@@ -333,7 +333,9 @@ def _accept_ranges(accept: str) -> list[tuple[str, float]]:
     client that wrote something we cannot read has not said the type is acceptable.
     """
     ranges: list[tuple[str, float]] = []
-    for part in accept.lower().split(","):
+    # Quoted parameter values can contain both delimiters and escaped quotes. Mask them
+    # before splitting: only q matters here, and a qvalue cannot itself be quoted.
+    for part in re.sub(r'"(?:[^"\\]|\\.)*"', '""', accept.lower()).split(","):
         name, _, params = part.strip().partition(";")
         q = 1.0
         for param in params.split(";"):

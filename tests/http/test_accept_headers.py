@@ -19,6 +19,8 @@ client = _client.client
         (["text/markdown;q=0", "text/plain;q=0.2"], "text/plain"),
         (["*/*", "text/plain;q=0.5"], "text/plain"),
         (["text/plain;q=0.2, text/markdown;q=0.8"], "text/markdown"),
+        (['application/json;profile="a,text/markdown,b", text/plain'], "text/plain"),
+        (['text/markdown;profile="a;q=0;b", text/plain;q=0.5'], "text/markdown"),
         ([], "text/plain"),
     ],
     ids=[
@@ -28,6 +30,8 @@ client = _client.client
         "q-zero",
         "wildcard",
         "one-line",
+        "quoted-comma",
+        "quoted-semicolon",
         "absent",
     ],
 )
