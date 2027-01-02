@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import mimetypes
 import pathlib
 import sys
 import urllib.request
@@ -174,8 +175,13 @@ def main() -> int:
                     continue
                 # urllib leaves content codings intact, but the manifest preserves only
                 # Content-Type. A gzip stream stored as application/json is not a fallback.
+                # Static-first paths are replaced from the checkout below, so an encoded
+                # answer for them cannot corrupt the deploy; other encoded bodies are refused.
                 encoding = r.headers.get("content-encoding", "identity").strip().lower()
                 if encoding != "identity":
+                    if path in STATIC_FIRST:
+                        # The checkout copy replaces this one below.
+                        continue
                     failed.append(f"{path} -> unsupported Content-Encoding: {encoding}")
                     continue
                 body = r.read()
@@ -192,10 +198,9 @@ def main() -> int:
 
     repo = pathlib.Path(__file__).resolve().parent.parent
     for path, source in STATIC_FIRST.items():
-        if path not in types:
-            continue  # its fetch failed; the error below is the one worth reporting
         body = (repo / source).read_bytes()
         (out / asset_name(path)).write_bytes(body)
+        types[path] = mimetypes.guess_type(source)[0] or "application/octet-stream"
         print(f"  {path:44} {len(body):>7}B  <- {source} (static-first, from the tree)")
 
     for path, (source, ctype) in EDGE_ONLY.items():

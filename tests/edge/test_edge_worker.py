@@ -163,6 +163,32 @@ def test_snapshot_refuses_encoded_bytes_it_cannot_serve(monkeypatch, tmp_path, c
     assert not manifest.exists()
 
 
+def test_static_first_can_replace_an_encoded_body(monkeypatch, tmp_path, capsys):
+    snapshot = _snapshot_module()
+    snapshot.PATHS = ("/skill.md", "/config")
+    snapshot.STATIC_FIRST = {"/skill.md": "SKILL.md"}
+    snapshot.EDGE_ONLY = {}
+    manifest = tmp_path / "routing.json"
+    argv = ["snapshot.py", "--out", str(tmp_path), "--manifest", str(manifest)]
+    monkeypatch.setattr(sys, "argv", argv)
+
+    def compressed(url, timeout):
+        headers = Message()
+        headers["Content-Type"] = "application/json"
+        headers["Content-Encoding"] = "gzip"
+        return urllib.response.addinfourl(io.BytesIO(gzip.compress(b"{}")), headers, url, 200)
+
+    monkeypatch.setattr(snapshot.urllib.request, "urlopen", compressed)
+    assert snapshot.main() == 1
+    error = capsys.readouterr().err
+    assert "/skill.md" not in error
+    assert "/config" in error and "gzip" in error
+    assert (tmp_path / "skill.md").read_bytes() == (
+        pathlib.Path(__file__).resolve().parents[2] / "SKILL.md"
+    ).read_bytes()
+    assert not manifest.exists()
+
+
 def test_the_generated_routing_manifest_agrees_with_the_snapshot_policy():
     """`src/routing.json` is written by snapshot.py at deploy time and gitignored, so this
     is a local check after a snapshot rather than a CI gate — the CI-visible guards are the
