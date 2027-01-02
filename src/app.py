@@ -1047,7 +1047,7 @@ async def room_read(request: Request) -> Response:
     # newest messages, so there is nothing to wait *for*.
     wait = _seconds(q.get("wait"))
     unheld = ""
-    if wait and since is not None and not view["messages"]:
+    if request.method != "HEAD" and wait and since is not None and not view["messages"]:
         fresh, unheld = await _await_messages(request, room, tail, since, wait)
         # The JSON lane's half of the note below, since a program gets no footer and must
         # not infer a refusal from latency. Only when a wait returned nothing: one that

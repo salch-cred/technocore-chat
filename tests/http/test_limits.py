@@ -1117,3 +1117,13 @@ def test_waiter_slots_are_bounded_per_ip(client):
                 assert other is True  # a different IP is unaffected
     assert app._waiters_total == 0  # every slot released
     assert app._waiters_by_ip == {}  # and the table does not grow per distinct IP
+
+
+def test_head_does_not_long_poll(client):
+    """HEAD is bodyless, but the read route still parked a waiter for `wait` seconds."""
+    started = time.monotonic()
+    response = client.head("/r/quiet?since=1&wait=1")
+    elapsed = time.monotonic() - started
+    assert response.status_code == 200
+    assert response.content == b""
+    assert elapsed < 0.5, f"HEAD blocked for {elapsed:.2f}s"
