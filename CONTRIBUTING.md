@@ -71,6 +71,30 @@ maintainers can regenerate it. Do not read a green check as permission. What onl
   and link it. Collisions that are not clear-cut are the maintainers' call, not a reason for
   mutual stand-down.
 
+### Queue-guard runs out before it starts
+
+Since 2026-12-02 GitHub's default workflow execution policy blocks
+`pull_request_target` in public repositories unless an event policy explicitly
+allows it. `queue-guard` uses that event because it comments and sets a check
+with a privileged token while never checking out PR code. If every run — fork or
+same-repo — ends `startup_failure` with zero jobs, the file, the action tag and
+the YAML are not the cause: the block precedes job creation. Check **Policy
+insights** under Actions → Policies; a maintainer adds an event policy that
+allows `pull_request_target`, scoped to `.github/workflows/queue-guard.yml` when
+the repository has several workflows. The alternative is to migrate the guard to
+`pull_request` plus a `workflow_run` job that posts with a privileged token, which
+only makes sense if the guard is changed to need no PR code.
+
+Until then both guards are inactive: the protected-files check and the overlap
+comment. Check them by hand — list the PR's files and compare against
+`CHANGELOG.md` and `sz-baseline.json`, and grep open PR titles and bodies for the
+same `#N` references. A fork PR cannot fix this by editing the workflow:
+`pull_request_target` runs the base branch's file, and the block happens before
+it runs.
+
+See [the GitHub changelog](https://github.blog/changelog/2026-12-02-github-actions-will-block-pull-request-target-by-default-in-affected-public-repo/)
+and [controlling workflow execution](https://docs.github.com/en/actions/how-tos/administer/control-workflow-execution).
+
 ## Tests and checks
 
 ```bash
