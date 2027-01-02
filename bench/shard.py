@@ -77,11 +77,12 @@ def resolution() -> None:
 
 
 def distribution() -> None:
-    loads = list(Counter(store._shard(n) for n in _names(ROOMS)).values())
+    counts = Counter(store._shard(n) for n in _names(ROOMS))
+    loads = [counts[f"{bucket:02x}"] for bucket in range(256)]
     expected = ROOMS / 256
     chi2 = sum((load - expected) ** 2 / expected for load in loads)
     print(f"\ndistribution of {ROOMS:,} names over 256 buckets")
-    print(f"  buckets occupied                       {len(loads):8d} / 256")
+    print(f"  buckets occupied                       {len(counts):8d} / 256")
     print(
         f"  mean / min / max load                  {statistics.mean(loads):8.1f}"
         f" / {min(loads)} / {max(loads)}"
