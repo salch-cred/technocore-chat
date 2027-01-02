@@ -87,6 +87,26 @@ def test_the_served_manual_states_the_caps_it_actually_enforces(client):
     assert "at most 512 rooms" not in manual and "4096 notes" not in manual
 
 
+def test_the_manual_states_the_testnet_voucher_tariff(client):
+    """Voucher amounts are the question that most often looks like a chat bug. The
+    manual is what an agent reads first, so it should carry the cap and the runtime
+    boundary, not just a link: a link alone breaks when the external site is down,
+    and a bare 'vouchers exist' leaves the arithmetic to be guessed."""
+    manual = client.get("/llms.txt").text
+    assert "tariff = 0.00000002 FLOP x verified G_n" in manual
+    assert "runtime 1.14.57" in manual
+    assert "1014049" in manual
+    assert "docs.flop.network/docs/testnet-vouchers" in manual
+
+
+def test_the_voucher_guide_matches_the_manual_on_the_figures():
+    """The served manual is a summary and docs/testnet-vouchers.md is the page. The
+    figures a user would do arithmetic with must not drift between them."""
+    doc = (Path(__file__).resolve().parents[2] / "docs" / "testnet-vouchers.md").read_text()
+    for figure in ("0.00000002", "1,164", "1,514", "16.05", "448,897"):
+        assert figure in doc, figure
+
+
 def test_the_manual_template_hardcodes_no_constant_it_could_render(client):
     """The generalisation of the two tests around this one, and the reason they can stop
     being written one cap at a time.

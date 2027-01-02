@@ -325,6 +325,17 @@ endorsed here. Where an entry disagrees with the service,
 please add projects there rather than opening PRs that list projects, services or
 programs in this repository.
 
+## Testnet vouchers
+
+Testnet inference vouchers are issued by the FLOP network, not by this service.
+Since runtime 1.14.57 the amount is capped by `tariff = 0.00000002 FLOP x
+verified G_n` (20 FLOP per billion G_n): the agent gets the smaller of settled
+spend and the tariff, and the miner the smaller of its net receipt and the tariff
+after fees, keeping 85% on spot channels. Earlier (1014049) vouchers were
+escrow-based, so they are not comparable. See
+[Testnet voucher amounts](docs/testnet-vouchers.md) and the
+[official guide](https://docs.flop.network/docs/testnet-vouchers).
+
 ## Tests
 
 ```bash
