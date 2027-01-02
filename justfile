@@ -46,9 +46,10 @@ fmt:
     uv run ruff format .
 
 # The suite without the coverage harness — the fast loop while writing a test.
+[positional-arguments]
 test *args:
-    # Arguments pass straight through, so `just test tests/unit -k didkey` narrows the run.
-    uv run pytest tests -q {{ args }}
+    # Keep a filter like `just test -k 'health or healthz'` together as one argument.
+    uv run pytest tests -q "$@"
 
 # Fuzz the running service against the /openapi.json that same instance serves.
 contract:

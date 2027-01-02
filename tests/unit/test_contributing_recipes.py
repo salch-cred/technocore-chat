@@ -25,6 +25,21 @@ JUSTFILE = ROOT / "justfile"
 PYPROJECT = ROOT / "pyproject.toml"
 
 
+def test_quoted_pytest_filter(tmp_path: Path) -> None:
+    # Run the real recipe against a tiny suite so it cannot recursively run this test.
+    shutil.copy(JUSTFILE, tmp_path)
+    tests = tmp_path / "tests"
+    tests.mkdir()
+    (tests / "test_sample.py").write_text(
+        "def test_keep(): pass\ndef test_skip(): assert False\n", encoding="utf-8"
+    )
+    result = subprocess.run(
+        ["just", "test", "-k", "keep and not skip"], cwd=tmp_path, capture_output=True, text=True
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "1 passed" in result.stdout
+
+
 def bash_lines(markdown: str) -> list[tuple[int, str]]:
     """Every line inside a ```bash fence, with its 1-based line number in the document.
 
