@@ -214,7 +214,7 @@ def main() -> None:
         }
         base = walk["Path(e.path).stat()"]
         print("the walk — one mtime per data file")
-        print(f"  {'readdir only (floor)':<26} {floor:7.2f} us/file  {floor / base:5.2f}x")
+        print(f"  {'readdir only (floor)':<26} {floor:7.2f} us/file  {base / floor:5.2f}x")
         for label, us in walk.items():
             print(f"  {label:<26} {us:7.2f} us/file  {base / us:5.2f}x")
 
