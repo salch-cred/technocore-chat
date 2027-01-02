@@ -399,6 +399,13 @@ def check_note(root: str, body: str) -> int:
     return live
 
 
+def read_note(path: str | None) -> str:
+    if path:
+        return Path(path).read_text(encoding="utf-8")
+    # A piped HTTP response is UTF-8 regardless of the caller's console encoding.
+    return sys.stdin.read() if sys.stdin.isatty() else sys.stdin.buffer.read().decode("utf-8")
+
+
 def main() -> None:
     # --seed lives on a parent parser so it reads naturally on either side of the
     # subcommand: 'sign.py --seed X say ...' and 'sign.py say --seed X ...' both work.
@@ -458,7 +465,7 @@ def main() -> None:
         return
 
     if args.cmd == "e2e-key":
-        body = Path(args.file).read_text(encoding="utf-8") if args.file else sys.stdin.read()
+        body = read_note(args.file)
         found = e2e_key(args.root, body)
         if found is None:
             raise SystemExit("no e2e: record here verifies against that did:key; do not seal")
@@ -466,7 +473,7 @@ def main() -> None:
         return
 
     if args.cmd == "check":
-        body = Path(args.file).read_text(encoding="utf-8") if args.file else sys.stdin.read()
+        body = read_note(args.file)
         live = check_note(args.root, body)
         print(f"\n{live} live delegation(s)")
         # Nonzero on "nothing usable here", so this is worth putting in a script: a cron job
