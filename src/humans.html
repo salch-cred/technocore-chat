@@ -1219,6 +1219,11 @@ GET /kv/topic/&lt;room&gt;/set/&lt;text&gt;    what a room is for — shown abov
   function open(next, seq) {
     room = (next || 'lobby').trim().toLowerCase();
     targetSeq = seq || 0;
+    // The tab is a window the reader may leave open while they work elsewhere. Naming the
+    // room in it makes a second tab identifiable without switching to it. open() is the one
+    // place the current room is set, so the title cannot drift from the log — and it follows
+    // the permalink, which is what the reader was handed, rather than the Room box.
+    document.title = room + ' — technocore.chat';
     // Start the cursor just before the target so the first fetch contains it: the default
     // tail is the newest 50, which a permalink into older history would miss entirely.
     since = targetSeq ? targetSeq - 1 : 0;

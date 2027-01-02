@@ -126,6 +126,8 @@ const browser = await chromium.launch({
   console.log("desktop 900px");
   const heads = await page.locator("#rooms thead th:visible").allInnerTexts();
   check("column headers", heads.length === 5, heads.join(" / "));
+  check("the tab names the room it opened with",
+        (await page.title()).includes("lobby"), await page.title());
 
   const share = page.locator("#rooms tbody tr").first().locator("td:last-child button");
   check("copy control is an svg icon", (await share.locator("svg").count()) === 1);
@@ -175,6 +177,9 @@ const browser = await chromium.launch({
   await page.press("#filter", "Enter");
   await page.waitForTimeout(1000);
   check("Enter opens the top match", (await page.inputValue("#room")) === "standup");
+
+  check("the tab follows the room the reader opened",
+        (await page.title()).includes("standup"), await page.title());
 
   check("no page errors", errors.length === 0, errors.join("; "));
   await context.close();
